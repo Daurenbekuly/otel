@@ -27,6 +27,7 @@ public class UserApi {
     public ResponseEntity<?> getUser(@PathVariable Long id) {
         try {
             var user = userService.getUser(id);
+            log.info("user found by id: {}", id);
             return new ResponseEntity<>(user, HttpStatus.OK);
         } catch (RuntimeException e) {
             MDC.put("xa", "aaaa");
