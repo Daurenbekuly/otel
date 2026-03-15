@@ -16,7 +16,7 @@ public class UserService {
         if (exists) {
             return userRepository.findUser(id);
         } else {
-            throw new RuntimeException("User not found with id: " + id);
+            throw new RuntimeException("BankUser not exists with id: " + id);
         }
     }
 }

@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Arrays;
+
 @RestController
 @RequestMapping("/users/v1")
 public class UserApi {
@@ -30,7 +32,10 @@ public class UserApi {
             MDC.put("xa", "aaaa");
             MDC.put("xb", "bbbb");
             MDC.put("xc", "cccc");
-            log.error("handling getUser by id: {}", id, e);
+            String stackTrace = Arrays.toString(Arrays.stream(e.getStackTrace()).limit(20).map(StackTraceElement::toString).toArray());
+            String cause = "null";
+            if (e.getCause() != null) cause = Arrays.toString(Arrays.stream(e.getCause().getStackTrace()).limit(20).map(StackTraceElement::toString).toArray());
+            log.error("getUser by id: {}, errorMessage: {}, stackTrace: {}, cause: {}", id, e.getMessage(), stackTrace, cause);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
