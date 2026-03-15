@@ -21,9 +21,10 @@ public class UserApi {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getUser(@PathVariable Long id) {
+    public ResponseEntity<?> getUser(@PathVariable Long id) throws InterruptedException {
         try {
             var user = userService.getUser(id);
+//            Thread.sleep(3000);
             return new ResponseEntity<>(user, HttpStatus.OK);
         } catch (RuntimeException e) {
             log.error("handling getUser by id: {}", id, e);
