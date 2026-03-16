@@ -11,6 +11,13 @@ processors:
     timeout: 5s
     send_batch_size: 1024
 
+  # Copy service.name to "application" so Grafana dashboard (label application="$app_name") works
+  resource:
+    attributes:
+      - key: application
+        from_attribute: service.name
+        action: upsert
+
 exporters:
   otlp_grpc/jaeger:
     endpoint: jaeger:4317
@@ -19,6 +26,11 @@ exporters:
 
   prometheus:
     endpoint: 0.0.0.0:8889
+
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
 
   debug:
     verbosity: basic
@@ -31,5 +43,9 @@ service:
       exporters: [otlp_grpc/jaeger, debug]
     metrics:
       receivers: [otlp]
-      processors: [batch]
+      processors: [batch, resource]
       exporters: [prometheus, debug]
+    logs:
+      receivers: [otlp]
+      processors: [batch, resource]
+      exporters: [otlphttp/loki, debug]
